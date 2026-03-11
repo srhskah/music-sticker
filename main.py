@@ -1,13 +1,19 @@
 import subprocess
 import sys
 import os
-from PyQt5.QtWidgets import QApplication, QWidget, QSystemTrayIcon, QMenu, QAction, QDialog, QLabel, QLineEdit, QPushButton, QFileDialog, QVBoxLayout, QHBoxLayout, QCheckBox, QComboBox, QSpinBox, QMessageBox
+from PyQt5.QtWidgets import QApplication, QWidget, QSystemTrayIcon, QMenu, QAction, QDialog, QLabel, QLineEdit, QPushButton, QFileDialog, QVBoxLayout, QHBoxLayout, QCheckBox, QComboBox, QSpinBox, QMessageBox, QToolTip
 from PyQt5.QtCore import Qt, QTimer, QPoint, QSize, QUrl
-from PyQt5.QtGui import QIcon, QFont, QPixmap, QMovie, QImage
+from PyQt5.QtGui import QIcon, QFont, QPixmap, QMovie, QImage, QFontDatabase
 from PIL import Image
 import winsound
 import numpy as np
 from scipy.io.wavfile import write
+
+# 设置默认字体，避免字体警告
+# try:
+#     QFontDatabase.addApplicationFont('.')
+# except:
+#     pass
 
 def pil_to_qimage(im):
     if im.mode == "RGB":
@@ -289,7 +295,7 @@ class StickerWindow(QWidget):
             for url in event.mimeData().urls():
                 file = url.toLocalFile()
                 ext = os.path.splitext(file)[1].lower()
-                if ext in ['.png', '.jpg', '.jpeg', '.bmp', '.gif']:
+                if ext in ['.png', '.jpg', '.jpeg', '.bmp', '.gif', '.wav', '.mp3', '.m4a', '.flac', '.ogg']:
                     event.accept()
                     return
         event.ignore()
@@ -301,6 +307,13 @@ class StickerWindow(QWidget):
             if ext in ['.png', '.jpg', '.jpeg', '.bmp', '.gif']:
                 self.image_path = file
                 self.update_display()
+                event.accept()
+                return
+            elif ext in ['.wav', '.mp3', '.m4a', '.flac', '.ogg']:
+                self.sound_file = file
+                # 显示提示信息
+                from PyQt5.QtWidgets import QToolTip
+                QToolTip.showText(self.mapToGlobal(self.rect().center()), f"已设置音效: {os.path.basename(file)}", self)
                 event.accept()
                 return
         event.ignore()
@@ -317,7 +330,7 @@ class TrayIcon(QSystemTrayIcon):
     def __init__(self, app):
         super().__init__()
         self.app = app
-        self.setIcon(QIcon())  # 需要图标文件
+        self.setIcon(QIcon('music_sticker.ico') if os.path.exists('music_sticker.ico') else QIcon())  # 设置图标文件
         self.setToolTip("音乐贴纸")
         menu = QMenu()
         show_action = QAction("显示管理界面", self)
