@@ -1,0 +1,1 @@
+python setup.py build 2>&1 | Tee-Object -FilePath "python_output.log"
